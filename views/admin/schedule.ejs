@@ -1,0 +1,83 @@
+<%- include('../partials/header') %>
+
+<div class="container py-5">
+    <a href="/admin" class="btn btn-outline-secondary mb-3"><i class="fas fa-arrow-left"></i> Quay lại Dashboard</a>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Thêm Suất Chiếu Mới</h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="text-primary fw-bold"><%= movie.title %></h6>
+                    <hr>
+                    <form action="/admin/schedule/<%= movie._id %>" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Chọn Ngày</label>
+                            <input type="date" name="date" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Chọn Giờ</label>
+                            <input type="time" name="time" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Chọn Phòng Chiếu</label>
+                            <select name="room" class="form-select" required>
+                                <option value="Cinema 01">Cinema 01 (Chuẩn)</option>
+                                <option value="Cinema 02">Cinema 02 (VIP)</option>
+                                <option value="Cinema 03">Cinema 03 (IMAX)</option>
+                                <option value="Cinema 04">Cinema 04 (3D)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-plus-circle"></i> Thêm Lịch
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Danh Sách Lịch Chiếu Hiện Có</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Giờ</th>
+                                <th>Phòng</th>
+                                <th>Đã đặt</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (showtimes.length === 0) { %>
+                                <tr><td colspan="5" class="text-center">Chưa có lịch chiếu nào.</td></tr>
+                            <% } %>
+
+                            <% showtimes.forEach(st => { %>
+                            <tr>
+                                <td><%= st.startTime.toLocaleDateString('vi-VN') %></td>
+                                <td class="fw-bold text-primary"><%= st.startTime.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'}) %></td>
+                                <td><span class="badge bg-info text-dark"><%= st.room %></span></td>
+                                <td><%= st.bookedSeats.length %> vé</td>
+                                <td>
+                                    <a href="/admin/schedule/delete/<%= st._id %>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bạn chắc chắn muốn xóa suất chiếu này?');">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

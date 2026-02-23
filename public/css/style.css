@@ -1,0 +1,128 @@
+  body { transition: background-color 0.3s, color 0.3s; }
+        .card { transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+        main { min-height: 80vh; } /* Đẩy footer xuống đáy */
+
+   /* --- CSS CHUNG (Mặc định Dark Mode) --- */
+    .hero-section {
+        background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+        color: white;
+        border-radius: 0 0 30px 30px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        transition: all 0.3s ease;
+    }
+    .hero-overlay {
+        position: absolute; inset: 0; background: rgba(0,0,0,0.35); pointer-events: none;
+    }
+    .text-shadow { text-shadow: 0 4px 12px rgba(0,0,0,0.7); }
+
+    .movie-card {
+        background: rgba(30, 30, 50, 0.75); 
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+        color: #fff;
+    }
+
+    .card-body {
+        background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 50%, transparent 100%);
+    }
+
+    /* --- LIGHT MODE SETTINGS (Ghi đè khi bật đèn) --- */
+    
+    /* 1. Hero Section sáng */
+    [data-bs-theme="light"] .hero-section {
+        background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+        color: #212529;
+        box-shadow: 0 10px 40px rgba(99, 102, 241, 0.2);
+    }
+    [data-bs-theme="light"] .hero-overlay { background: rgba(255, 255, 255, 0.3); }
+    [data-bs-theme="light"] .text-shadow { text-shadow: none; }
+
+    /* 2. Thẻ phim nền trắng */
+    [data-bs-theme="light"] .movie-card {
+        background: #ffffff;
+        border: 1px solid rgba(0,0,0,0.1);
+        color: #212529;
+        box-shadow: 0 10px 35px rgba(0,0,0,0.1);
+    }
+    [data-bs-theme="light"] .card-body { background: none; }
+
+    /* 3. Xử lý Badge Thời lượng (Cái bạn vừa hỏi) */
+    [data-bs-theme="light"] .badge.bg-body-secondary {
+        background-color: #f8f9fa !important; /* Nền xám rất nhạt */
+        color: #495057 !important;           /* Chữ xám đậm dễ đọc */
+        border-color: #dee2e6 !important;    /* Viền rõ ràng */
+    }
+
+    /* 4. Hover Effects Light vs Dark */
+    .movie-card:hover { transform: translateY(-14px) scale(1.035); }
+    [data-bs-theme="dark"] .movie-card:hover { box-shadow: 0 30px 60px -15px rgba(0,0,0,0.65); }
+    [data-bs-theme="light"] .movie-card:hover { box-shadow: 0 30px 60px -15px rgba(0,0,0,0.15); }
+
+    .movie-card .card-img-wrapper {
+        position: relative; overflow: hidden; padding-top: 150%;
+    }
+    .movie-card img {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;
+        transition: transform 0.7s ease;
+    }
+    .movie-card:hover img { transform: scale(1.09); }
+
+    /* Utilities */
+    .text-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .text-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 4.5em; }
+
+    .btn-gradient {
+        background: linear-gradient(45deg, #6366f1, #ec4899);
+        border: none; color: white; transition: all 0.35s;
+    }
+    .btn-gradient:hover {
+        transform: translateY(-3px); box-shadow: 0 12px 30px rgba(99,102,241,0.45); color: white;
+    }
+    .pulse-slow { animation: pulse-slow 4s infinite ease-in-out; }
+    @keyframes pulse-slow { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+
+    /* CSS TÙY CHỈNH CHO FORM PAYMENT */
+    .payment-option {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    /* Hiệu ứng khi chọn phương thức thanh toán */
+    .form-check-input:checked + .form-check-label {
+        color: #0d6efd;
+        font-weight: bold;
+    }
+
+    /* DARK MODE: Tùy chỉnh input và card */
+    [data-bs-theme="dark"] .card {
+        background-color: #212529;
+        border-color: #373b3e;
+    }
+    [data-bs-theme="dark"] .bg-body-secondary {
+        background-color: #2b3035 !important;
+    }
+    [data-bs-theme="dark"] .payment-option {
+        background-color: #2b3035;
+        border-color: #495057;
+    }
+    [data-bs-theme="dark"] .payment-option:hover {
+        border-color: #0d6efd;
+    }
+
+    /* LIGHT MODE: Tùy chỉnh */
+    [data-bs-theme="light"] .payment-option {
+        background-color: #fff;
+        border: 1px solid #dee2e6;
+    }
+    [data-bs-theme="light"] .payment-option:hover {
+        border-color: #0d6efd;
+        background-color: #f8f9fa;
+    }

@@ -1,0 +1,122 @@
+<%- include('partials/header') %>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <h3 class="mb-4 text-center fw-bold text-primary">
+                <i class="fas fa-credit-card me-2"></i>Thanh toán Đơn hàng
+            </h3>
+            
+            <div class="row g-4">
+                <div class="col-md-5 order-md-2">
+                    <div class="card shadow-sm h-100 border-0">
+                        <div class="card-header bg-primary text-white py-3">
+                            <h5 class="mb-0"><i class="fas fa-ticket-alt me-2"></i>Thông tin vé</h5>
+                        </div>
+                        <div class="card-body bg-body-tertiary">
+                            <div class="mb-3">
+                                <label class="small text-muted fw-bold text-uppercase">Phim</label>
+                                <h5 class="fw-bold text-primary"><%= booking.showtime.movie.title %></h5>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label class="small text-muted fw-bold text-uppercase">Ngày</label>
+                                    <div><%= booking.showtime.startTime.toLocaleDateString('vi-VN') %></div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="small text-muted fw-bold text-uppercase">Giờ</label>
+                                    <div class="fw-bold"><%= booking.showtime.startTime.toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'}) %></div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label class="small text-muted fw-bold text-uppercase">Rạp</label>
+                                    <div>CinemaX Center</div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="small text-muted fw-bold text-uppercase">Phòng</label>
+                                    <div><%= booking.showtime.room %></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="small text-muted fw-bold text-uppercase">Ghế đã chọn</label>
+                                <div class="text-success fw-bold fs-5"><%= booking.seats.join(', ') %></div>
+                            </div>
+
+                            <hr>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold">Tổng cộng:</span>
+                                <h3 class="text-danger fw-bold mb-0"><%= booking.totalPrice.toLocaleString('vi-VN') %> đ</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-7 order-md-1">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <h5 class="card-title mb-4">Chọn phương thức thanh toán</h5>
+                            
+                            <form action="/payment/<%= booking._id %>" method="POST">
+                                <div class="payment-option p-3 rounded mb-3 position-relative">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="paymentMethod" value="VISA_DEMO" id="method1" checked>
+                                        <label class="form-check-label w-100 stretched-link d-flex align-items-center" for="method1">
+                                            <i class="fab fa-cc-visa text-primary fa-2x me-3"></i>
+                                            <div>
+                                                <div class="fw-bold">Thẻ Quốc tế (Demo)</div>
+                                                <small class="text-muted">Thanh toán nhanh không cần OTP</small>
+                                            </div>
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="mt-3 ps-4 border-start border-3 border-primary bg-body-secondary p-2 rounded small">
+                                        <div class="mb-2">
+                                            <label class="form-label mb-1">Số thẻ (Nhập bất kỳ)</label>
+                                            <input type="text" class="form-control form-control-sm" placeholder="0000 0000 0000 0000">
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <label class="form-label mb-1">Hết hạn</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="MM/YY">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label mb-1">CVV</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="123">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="payment-option p-3 rounded mb-4 position-relative">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="paymentMethod" value="MOMO" id="method2">
+                                        <label class="form-check-label w-100 stretched-link d-flex align-items-center" for="method2">
+                                            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJUAAACUCAMAAACtIJvYAAAAhFBMVEWlAGT///+jAGCfAFj79vmsAG/qxdq9To6uJ3SwOXnsyt768vedAFP35/G2TIWiAF3w0uXrzt7YmL7y2unJcaPVl7nCYpjHfKPktNGpAGqxFnjWnbzEbJzRi7LFYJzNf6vovdjgqMm1MoC8VI63VIfdoMS4QoXdq8eyJXqxQXu9RI3DWJd/X+o0AAADD0lEQVR4nO2a63KqMBRGww4oqDRUPSoqXo+Xlvd/vwNqQrCC0gngnPnWr+6amjW5Eb4pYwAAAAAAAAAAAAAAAADAf4vgPHTmIXFBSUWcM2fuMM6poPWAzRPYoKCBEchb96wL/eGRkTsJrpW9mbg/uiXmLWfXzy1/+6CBIcJoZCn6i+VnVlm9vcg3FseF1jppENXkdbJy9PPVmOtt+dK37hjteNE3/x5xuO8mj93VxiI8PWoyNi81KZdKxsJTWrR5LB6Ztgo/H3akE0kr/qdwPEVpJ1Wh6KmU1XdvbSd2YZPQqFU4K+pII74OllsyrAujG9FT27wfTfVVE02H6ufDZX5orH28iabToXZE+B8GtehDfq19FoLUDrOXgsRaVqPr1s8kgi5diLNTZGFOSrMaDdL9KBdOkByN9CUrO7WinTIYubfFLfZKK3DrsOokPVNXdtJL+/DkgWmnazkbOivbcdpmMTiFL1o5ScXVWp9pZzmpo35i7nCoYEVqspbaqHC1J9atWIXyM/uvZpU9Gg7tWvX1FUTdR/PanBVTM6iPFa3kb7etWPFsXWlzJdQmHLYyg7wjm260URFqD45bsRLZA+f4PufVk7Pd94xJVVrtLFBa/uT6HMyOe2trTqqSVe7O0Lm/M+xruTO8MFZl96uTOaeKViV3UTs0eeurZFVyb4+N3turWTX1jlPRqqH3wapWjI8beHfOrHoXK/uZVSM5Ax1HwZX0ekTHzq3aplbu5lb1HP1PmDeWy8s/1JPJEL8hflZMVvczJDg/r1arrjMQNeZXv+DywGlbAuS4m5InE9TIDApO5+94F8q0Vsy/4+95SVo7j1er2GkuraV3TGv9aP+Oaa2df6QgrdWkkNa+CtLa18nSWnumv0lZs6F6g28zrU1ePMNMZC1IbGXRXlrrp2ntUi6cdN/RlzJ+z7T2YoC09mUrpLVIa+uwQlqLtLYOK6S1SGvrsUJaW8UKaW0Vq2bS2oIMOchZWY2ntYMb/GfFuCzv/kjwQZj+tyG9W1oLAAAAAAAAAAAAAAAAAJjmH8T2SOfhvLRpAAAAAElFTkSuQmCC" width="32" class="me-3 rounded">
+                                            <div>
+                                                <div class="fw-bold" style="color: #a50064;">Ví MoMo</div>
+                                                <small class="text-muted">Quét mã QR để thanh toán</small>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-success w-100 py-3 fw-bold fs-5 shadow">
+                                    <i class="fas fa-lock me-2"></i>Thanh toán ngay
+                                </button>
+                                <p class="text-center mt-3 small text-muted">
+                                    <i class="fas fa-shield-alt me-1"></i>Thông tin của bạn được bảo mật tuyệt đối.
+                                </p>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

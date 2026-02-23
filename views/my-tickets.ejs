@@ -1,0 +1,79 @@
+<%- include('partials/header') %>
+
+<div class="container py-5">
+    <h2 class="mb-4 text-body-emphasis"><i class="fas fa-ticket-alt text-primary"></i> Vé Của Tôi</h2>
+
+    <% if (bookings.length === 0) { %>
+        <div class="alert alert-info">Bạn chưa mua vé nào. <a href="/">Đặt vé ngay!</a></div>
+    <% } %>
+
+    <div class="row">
+        <% bookings.forEach(booking => { 
+            // --- LOGIC KIỂM TRA DỮ LIỆU AN TOÀN (TRÁNH CRASH) ---
+            // Khởi tạo giá trị mặc định (Fallback)
+            let movieTitle = "Thông tin không khả dụng (Phim đã xóa)";
+            let roomName = "---";
+            let showTimeStr = "---";
+            
+            // Chỉ lấy dữ liệu thật nếu Showtime và Movie còn tồn tại
+            if (booking.showtime && booking.showtime.movie) {
+                movieTitle = booking.showtime.movie.title;
+                roomName = booking.showtime.room;
+                showTimeStr = booking.showtime.startTime.toLocaleString('vi-VN', {
+                    day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'
+                });
+            }
+            // -----------------------------------------------------
+        %>
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100 border-start border-5 <%= booking.status === 'Confirmed' ? 'border-success' : 'border-warning' %>">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="card-title fw-bold mb-1 text-body-emphasis"><%= movieTitle %></h5>
+                            <p class="text-body-secondary small mb-2"><i class="far fa-clock"></i> <%= booking.createdAt.toLocaleDateString('vi-VN') %></p>
+                        </div>
+                        <span class="badge <%= booking.status === 'Confirmed' ? 'bg-success' : 'bg-warning text-dark' %>">
+                            <%= booking.status === 'Confirmed' ? 'Đã thanh toán' : 'Chờ thanh toán' %>
+                        </span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <small class="text-body-secondary">Rạp chiếu</small>
+                            <div class="fw-bold text-body-emphasis"><%= roomName %></div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-body-secondary">Suất chiếu</small>
+                            <div class="fw-bold text-primary">
+                                <%= showTimeStr %>
+                            </div>
+                        </div>
+                        <div class="col-6 mt-2">
+                            <small class="text-body-secondary">Ghế</small>
+                            <div class="fw-bold text-body-emphasis"><%= booking.seats.join(', ') %></div>
+                        </div>
+                        <div class="col-6 mt-2">
+                            <small class="text-body-secondary">Tổng tiền</small>
+                            <div class="fw-bold text-danger"><%= booking.totalPrice.toLocaleString('vi-VN') %> đ</div>
+                        </div>
+                    </div>
+
+                    <% if (booking.status === 'Pending') { %>
+                        <a href="/payment/<%= booking._id %>" class="btn btn-warning btn-sm w-100 mt-3">Thanh toán ngay</a>
+                    <% } else { %>
+                        <div class="mt-3 text-center">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=<%= booking._id %>" alt="QR Code">
+                            <div class="small text-body-secondary mt-1">Mã vé (QR)</div>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+        <% }) %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

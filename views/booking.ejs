@@ -1,0 +1,178 @@
+<%- include('partials/header') %>
+
+<style>
+    /* CSS cho ghế ngồi */
+    .seat {
+        width: 40px;
+        height: 40px;
+        margin: 5px;
+        
+        /* --- SỬA Ở ĐÂY --- */
+        background-color: #e9ecef; /* Màu xám nhạt thay vì trắng tinh để dịu mắt hơn */
+        color: #000 !important;    /* QUAN TRỌNG: Ép chữ luôn màu đen dù là Dark Mode */
+        /* ---------------- */
+        
+        border: 1px solid #adb5bd; /* Viền đậm hơn chút */
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.8rem;
+        transition: 0.2s;
+    }
+    
+    .seat:hover:not(.disabled) {
+        background-color: #ced4da; /* Hover đậm hơn */
+        transform: scale(1.1);
+    }
+
+    .seat.selected {
+        background-color: #198754; /* Xanh lá */
+        color: white !important;   /* Chọn rồi thì chữ trắng cho nổi */
+        border-color: #198754;
+    }
+
+    .seat.disabled {
+        background-color: #495057; /* Xám đậm cho ghế đã bán */
+        color: #adb5bd !important; /* Chữ xám mờ */
+        border-color: #495057;
+        cursor: not-allowed;
+    }
+
+    .screen {
+        height: 20px;
+        background-color: #0d6efd;
+        margin-bottom: 30px;
+        transform: perspective(400px) rotateX(-10deg);
+        box-shadow: 0 10px 20px rgba(13, 110, 253, 0.5);
+        border-radius: 5px;
+        text-align: center;
+        color: rgba(255,255,255,0.9);
+        font-weight: bold;
+        line-height: 20px;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <h3 class="mb-4">Chọn ghế: <span class="text-primary"><%= showtime.movie.title %></span></h3>
+            <p class="text-muted"><i class="far fa-clock"></i> <%= showtime.startTime.toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'}) %> | <%= showtime.room %></p>
+            
+            <div class="card shadow-sm p-4">
+                <div class="screen w-100">MÀN HÌNH</div>
+
+                <div class="d-flex flex-column align-items-center">
+                    <% 
+                    const rows = ['A', 'B', 'C', 'D', 'E'];
+                    rows.forEach(row => { 
+                    %>
+                        <div class="d-flex">
+                            <% for(let i=1; i<=8; i++) { 
+                                let seatName = row + i;
+                                // Kiểm tra xem ghế này đã bị đặt chưa (có trong mảng bookedSeats không)
+                                let isBooked = showtime.bookedSeats.includes(seatName);
+                            %>
+                                <div class="seat <%= isBooked ? 'disabled' : '' %>" 
+                                     data-seat="<%= seatName %>">
+                                     <%= seatName %>
+                                </div>
+                            <% } %>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <div class="d-flex justify-content-center mt-4 gap-4">
+                    <div class="d-flex align-items-center"><div class="seat disabled" style="width:20px;height:20px;cursor:default;"></div> <span class="ms-2 small">Đã bán</span></div>
+                    <div class="d-flex align-items-center"><div class="seat selected" style="width:20px;height:20px;cursor:default;"></div> <span class="ms-2 small">Đang chọn</span></div>
+                    <div class="d-flex align-items-center"><div class="seat" style="width:20px;height:20px;cursor:default;"></div> <span class="ms-2 small">Còn trống</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow border-0">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">Thông tin vé</h4>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Phim:</span>
+                        <span class="fw-bold text-end"><%= showtime.movie.title %></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Phòng:</span>
+                        <span class="fw-bold"><%= showtime.room %></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Suất chiếu:</span>
+                        <span class="fw-bold"><%= showtime.startTime.toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'}) %></span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Ghế chọn:</span>
+                        <span class="fw-bold text-primary" id="display-seats">Chưa chọn</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="h5">Tổng tiền:</span>
+                        <span class="h5 text-danger fw-bold" id="total-price">0 đ</span>
+                    </div>
+
+                    <form action="/booking/<%= showtime._id %>" method="POST" id="booking-form">
+                        <input type="hidden" name="seats" id="input-seats">
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2" id="btn-submit" disabled>
+                            Tiếp tục thanh toán
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const seats = document.querySelectorAll('.seat:not(.disabled)');
+    const displaySeats = document.getElementById('display-seats');
+    const totalPriceEl = document.getElementById('total-price');
+    const inputSeats = document.getElementById('input-seats');
+    const btnSubmit = document.getElementById('btn-submit');
+    
+    let selectedSeats = [];
+    const PRICE_PER_TICKET = 75000;
+
+    seats.forEach(seat => {
+        seat.addEventListener('click', () => {
+            const seatName = seat.getAttribute('data-seat');
+
+            if (seat.classList.contains('selected')) {
+                // Nếu đang chọn -> Bỏ chọn
+                seat.classList.remove('selected');
+                selectedSeats = selectedSeats.filter(s => s !== seatName);
+            } else {
+                // Nếu chưa chọn -> Chọn
+                seat.classList.add('selected');
+                selectedSeats.push(seatName);
+            }
+
+            updateUI();
+        });
+    });
+
+    function updateUI() {
+        // Cập nhật text ghế
+        displaySeats.innerText = selectedSeats.length > 0 ? selectedSeats.join(', ') : 'Chưa chọn';
+        
+        // Cập nhật giá tiền
+        const total = selectedSeats.length * PRICE_PER_TICKET;
+        totalPriceEl.innerText = total.toLocaleString('vi-VN') + ' đ';
+
+        // Cập nhật Input ẩn để gửi lên server
+        inputSeats.value = selectedSeats.join(',');
+
+        // Bật/Tắt nút Submit
+        btnSubmit.disabled = selectedSeats.length === 0;
+    }
+</script>
+
+<%- include('partials/footer') %>

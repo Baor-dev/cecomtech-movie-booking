@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof movie !== 'undefined' ? movie.title : 'Chi tiết phim' %></title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-body-tertiary">
+
+    <%- include('partials/header') %>
+
+    <div class="container py-5">
+        
+        <% if (!movie) { %>
+            <div class="text-center py-5">
+                <h1><i class="fas fa-exclamation-triangle text-warning"></i></h1>
+                <h3>Không tìm thấy phim này</h3>
+                <a href="/" class="btn btn-primary mt-3">Về trang chủ</a>
+            </div>
+        <% } else { %>
+
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Trang chủ</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><%= movie.title %></li>
+                </ol>
+            </nav>
+
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card border-0 shadow-lg overflow-hidden">
+                        <img src="<%= movie.poster %>" class="img-fluid w-100" alt="<%= movie.title %>" 
+                             style="object-fit: cover; min-height: 400px;" 
+                             onerror="this.src='https://via.placeholder.com/400x600?text=No+Image'">
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <h1 class="display-5 fw-bold mb-3"><%= movie.title %></h1>
+                    
+                    <div class="d-flex flex-wrap gap-3 mb-4 text-secondary">
+                        <span class="badge bg-primary fs-6"><%= movie.genre %></span>
+                        <span class="d-flex align-items-center"><i class="far fa-clock me-2"></i> <%= movie.duration %> phút</span>
+                        <span class="d-flex align-items-center"><i class="far fa-calendar-alt me-2"></i> <%= movie.releaseDate ? movie.releaseDate.toLocaleDateString('vi-VN') : 'Đang cập nhật' %></span>
+                    </div>
+                    
+                    <h5 class="fw-bold">Nội dung phim</h5>
+                    <p class="lead fs-6 text-opacity-75"><%= movie.description %></p>
+
+                    <hr class="my-4 border-secondary">
+
+                    <% if (movie.status === 'coming_soon') { %>
+                        <div class="card bg-dark border-secondary p-4 text-center">
+                            <h4 class="text-info"><i class="fas fa-bullhorn mb-2"></i> Phim Sắp Khởi Chiếu</h4>
+                            <p class="mb-0 fs-5 text-secondary">
+                                Hẹn gặp bạn tại rạp vào ngày: <br>
+                                <strong class="text-white fs-4"><%= movie.releaseDate ? movie.releaseDate.toLocaleDateString('vi-VN') : 'Đang cập nhật' %></strong>
+                            </p>
+                        </div>
+
+                    <% } else { %>
+                        <h4 class="mb-3 border-start border-4 border-primary ps-3 text-uppercase">Lịch Chiếu Hôm Nay</h4>
+                        
+                        <% if (!showtimes || showtimes.length === 0) { %>
+                            <div class="alert alert-warning">
+                                <i class="fas fa-info-circle me-2"></i> Hiện chưa có suất chiếu nào cho phim này.
+                            </div>
+                        <% } else { %>
+                            <div class="d-flex flex-wrap gap-3">
+                                <% showtimes.forEach(st => { %>
+                                    <a href="/booking/<%= st._id %>" class="btn btn-outline-light border-secondary p-3 text-start" style="min-width: 140px;">
+                                        <div class="fw-bold fs-4 text-primary">
+                                            <%= st.startTime.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'}) %>
+                                        </div>
+                                        <small class="text-secondary d-block mt-1">
+                                            <%= st.room %>
+                                        </small>
+                                    </a>
+                                <% }) %>
+                            </div>
+                        <% } %>
+                    <% } %>
+                </div>
+            </div>
+        <% } %>
+    </div>
+
+    <%- include('partials/footer') %>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
